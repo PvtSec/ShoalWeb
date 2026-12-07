@@ -1,0 +1,98 @@
+name: shoalweb
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+
+services:
+  db:
+    image: postgres:16.6-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: shoalweb
+      POSTGRES_USER: shoalweb
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-shoalweb}
+    command: ["postgres", "-c", "shared_buffers=256MB", "-c", "work_mem=16MB", "-c", "max_connections=50"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [dbnet]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shoalweb -d shoalweb"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    logging: *logging
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      DATABASE_URL: postgresql+asyncpg://shoalweb:${POSTGRES_PASSWORD:-shoalweb}@db:5432/shoalweb
+      SHOALWEB_CONFIG: /app/config/config.yaml
+      SHOALWEB_TRACKER: /app/data/tracker.json
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      SHOALWEB_ROLE: api           # fetching runs in the worker service below
+    volumes:
+      - ./config:/app/config:ro
+      - ./data:/app/data          # tracker.json: your applied / hidden jobs
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [dbnet, web]
+    logging: *logging
+
+  # Fetch scheduler (boards, aggregators, validation, maintenance), kept out of the API
+  # process so the UI stays fast while thousands of boards are being parsed.
+  worker:
+    build: ./backend
+    restart: unless-stopped
+    user: "${UID:-1000}:${GID:-1000}"
+    command: ["python", "-m", "app.worker"]
+    healthcheck:
+      disable: true
+    stop_grace_period: 20s
+    environment:
+      DATABASE_URL: postgresql+asyncpg://shoalweb:${POSTGRES_PASSWORD:-shoalweb}@db:5432/shoalweb
+      SHOALWEB_CONFIG: /app/config/config.yaml
+      SHOALWEB_TRACKER: /app/data/tracker.json
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      SHOALWEB_ROLE: worker
+    volumes:
+      - ./config:/app/config:ro
+      - ./data:/app/data
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [dbnet, web]
+    logging: *logging
+
+  # Grows the company registry daily (merges into data/companies.discovered.csv,
+  # which the backend picks up automatically). Needs no database access.
+  discovery:
+    build: ./backend
+    restart: unless-stopped
+    user: "${UID:-1000}:${GID:-1000}"
+    command: ["python", "-m", "app.discover", "--daemon", "--every-hours", "24"]
+    healthcheck:
+      disable: true
+    volumes:
+      - ./data:/app/data
+    networks: [web]
+    logging: *logging
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:${PORT:-8080}:8080"
+    depends_on:
+      backend: { condition: service_healthy }
+    networks: [web]
+    logging: *logging
+
+volumes:
+  pgdata:
+
+networks:
+  dbnet:
+    internal: true   # the database is unreachable from outside the stack
+  web:

@@ -1,0 +1,357 @@
+# JobHunt configuration
+# ---------------------------------------------------------------------------
+# Changes are picked up automatically within a few seconds (no restart).
+# Stored jobs are re-scored and all feeds are re-fetched. If the file is
+# invalid, the previous config stays active and the dashboard shows the error.
+
+fetch:
+  interval_minutes: 30          # how often feeds are polled (5..1440)
+  max_concurrency: 32           # total parallel HTTP requests (~30k boards across many hosts)
+  per_host_concurrency: 4       # parallel requests per host (be polite)
+  timeout_seconds: 25
+  retries: 2                    # retries on 429/5xx/timeouts, with backoff
+  user_agent: "JobHunt/1.0 (personal job tracker)"
+  max_description_chars: 20000
+  # Company registry polling is adaptive, so tens of thousands of boards stay cheap:
+  #   hot  = pinned (listed below) or has matching jobs -> interval_minutes
+  warm_interval_hours: 4        # has tech jobs, none matching your rules
+  cool_interval_hours: 12       # only non-tech jobs open
+  cold_interval_hours: 48       # no open jobs
+  max_backoff_hours: 168        # failing boards back off exponentially up to this
+  gone_after_failures: 4        # consecutive 404s => board retired (rechecked monthly)
+  non_tech_description_chars: 400   # non-tech jobs are kept as slim records
+
+validation:
+  interval_minutes: 60          # liveness check cycle for aggregator jobs
+  batch_size: 150               # pages checked per cycle
+  recheck_after_hours: 12
+  closed_after_misses: 2        # ATS job missing from N consecutive fetches => closed
+  purge_closed_after_days: 30   # closed jobs you never touched are deleted
+  # dead_phrases: [...]         # override the "posting is gone" phrase list
+
+# ---------------------------------------------------------------------------
+# Which jobs you care about. Only matching jobs are stored (unless
+# store_non_matching is true). All text matching is case-insensitive and
+# whole-word. Skill names must exist in the skill taxonomy (see
+# /api/config -> known_skills) or be defined under skills_extra.
+match:
+  # Tuned to resume/Akshay_K_S_Resume.pdf: Security Test Engineer targeting SDET,
+  # security-QA and AppSec-adjacent roles (~5 yrs: QA on IoT/OT security products since
+  # 2021, web/API/Android pentesting 2020-21; based in Kerala, India; remote).
+  # Widened 2026-11-10: quality engineering, wider security family, DevOps/release
+  # (region-locked titles such as "QA Engineer - US Remote" are skipped too).
+  # To also see general software roles, add e.g. "engineer" / "developer" here.
+  title_include:                # job title must contain at least one of these
+    - qa
+    - quality assurance
+    - software quality
+    - sdet
+    - test
+    - tester
+    - testing
+    - automation
+    - security
+    - appsec
+    - penetration
+    - pentest
+    - pentester
+    - red team
+    - red teamer
+    - offensive
+    - vulnerability
+    - devsecops
+    # Quality engineering titles that don't say "QA" or "test"
+    - quality engineer
+    - quality engineering
+    - qe
+    - sqa
+    - verification
+    - validation
+    # Wider security family
+    - cyber
+    - cybersecurity
+    - infosec
+    - information security
+    - threat
+    - detection engineer
+    - detection engineering
+    - incident response
+    - vapt
+    - ethical hacker
+    - bug bounty
+    - pki
+    - cryptography
+    - identity
+    # Adjacent engineering where CI/CD, Docker and Python experience counts
+    - devops
+    - release engineer
+    - build engineer
+    - ci/cd
+    - developer productivity
+  title_exclude:                # ...and none of these
+    - intern
+    - internship
+    - working student
+    - sales
+    - account executive
+    - recruiter
+    - marketing
+    - security guard
+    - security officer
+    - clearance
+    - physical security
+    - loss prevention
+    - executive protection
+    - identity theft
+    - hardware validation
+    - process validation
+    - clinical
+    - research participant
+    - research participants
+    - engine
+    - vehicle
+    - automotive testing
+  description_exclude:          # hard blockers for a candidate in India
+    - security clearance
+    - active clearance
+    - secret clearance
+    - ts/sci
+    - us citizen
+    - us citizens
+    - us citizenship
+    - u.s. citizen
+    - u.s. citizens
+    - u.s. citizenship
+    # Remote jobs that require residence / work authorization elsewhere
+    - must be based in the us
+    - must be based in the united states
+    - must reside in the us
+    - must reside in the united states
+    - must be located in the us
+    - must be located in the united states
+    - must live in the us
+    - must live in the united states
+    - remote within the us
+    - remote within the united states
+    - authorized to work in the us
+    - authorized to work in the united states
+    - eligible to work in the us
+    - eligible to work in the united states
+    - us-based candidates
+    - us based candidates
+    - us work authorization
+    - must be based in canada
+    - must be based in the uk
+    - right to work in the uk
+    - must be based in europe
+    - must be based in the eu
+    - eligible to work in the eu
+    - eu work permit
+  companies_exclude: []
+  skills_required: []           # ALL of these must appear, e.g. [Python]
+  skills_any: []                # at least ONE of these must appear
+  skills_preferred:             # drives the 0-100 match score; weight 1..10
+    Testing: 8                  # Playwright, pytest, test automation
+    Playwright: 7
+    Python: 6
+    Penetration Testing: 6
+    Security: 6                 # AppSec / product security
+    API Testing: 5
+    Vulnerability Management: 4 # OWASP, DAST, CVE
+    Burp Suite: 4
+    Threat Modeling: 4
+    TypeScript: 4
+    GitLab CI: 4
+    CI/CD: 3
+    Docker: 3
+    OT/ICS Security: 3
+    Network Security: 3         # IDS/IPS
+    Cryptography: 3             # PKI / X.509
+    Linux: 2
+    Bash: 2
+    IAM: 2                      # OAuth / JWT
+    Mobile Security: 2
+    Android: 2
+    Packet Analysis: 2
+    IoT: 2
+    Kubernetes: 1
+    SQL: 1
+  locations:                    # whole words, any must match ("remote" also matches remote-flagged jobs)
+    - remote
+    - anywhere
+    - worldwide
+    - india
+    - kerala
+    - kochi
+    - cochin
+    - thiruvananthapuram
+    - trivandrum
+    - bengaluru
+    - bangalore
+    - chennai
+    - hyderabad
+    - pune
+    - apac
+  remote_only: false
+  # Skip "Remote (US)", "United States, Remote", "Remote - EMEA" etc.: remote jobs pass only
+  # when they name a location above, a global term (worldwide/anywhere/global) or no place.
+  skip_region_locked_remote: true
+  seniority: [junior, mid, senior, lead]  # unspecified always passes
+  max_years_experience: 7       # ~5 yrs of experience; allow a small stretch
+  max_age_days: 45              # ignore postings older than this
+  min_score: 0                  # drop jobs scoring below this
+  store_non_matching: true      # keep every job on record; the dashboard shows matching tech jobs by default
+  # Skip postings that explicitly require another language (e.g. "fluent German",
+  # "business-level Japanese") or whose description is written in another language.
+  allowed_languages: [english]
+  skip_language_requirements: true
+
+# Protection against middlemen and profile harvesters. Postings get flagged (and
+# hidden by default) when the company is a recruiter / staffing agency / job
+# marketplace, the apply link leaves the employer's hiring system for forms,
+# chat apps or harvester sites, the ad is an evergreen "talent pool", or the
+# text has scam signals (fees, chat-app interviews, bank details, ...).
+trust:
+  blocked_domains: []           # extra hosts to treat as untrusted, e.g. [somejobsite.com]
+  blocked_companies: [Weekday AI, PradeepIT Consulting Services Pvt Ltd]         # exact company names to always flag
+  exclude_middlemen_from_registry: true
+
+# Extra skills to detect: canonical name -> aliases. "re:" prefix = regex.
+skills_extra:
+  Playwright: ["playwright"]
+  API Testing: ["api testing", "api test automation", "api automation", "postman", "rest assured", "rest-assured"]
+  Burp Suite: ["burp", "burpsuite", "burp suite"]
+  OWASP ZAP: ["owasp zap", "zaproxy", "zap proxy"]
+  Threat Modeling: ["threat modeling", "threat modelling", "threat model", "stride", "attack tree", "attack trees"]
+  OT/ICS Security: ["ot security", "ics security", "iec 62443", "scada", "industrial control systems", "nist 800-82", "operational technology"]
+  IoT: ["iot", "internet of things", "mqtt"]
+  Mobile Security: ["mobile security", "mobile application security", "apk", "frida", "mobsf"]
+  Packet Analysis: ["wireshark", "tshark", "tcpdump", "pcap", "packet analysis"]
+  Nmap: ["nmap"]
+
+# ---------------------------------------------------------------------------
+# Sources. ATS boards are complete, authoritative listings of a company's
+# open jobs (a job that disappears from them is marked closed).
+#
+# The bulk of companies comes from the registry CSVs below (built and verified by
+# `docker compose run --rm backend python -m app.discover`). Boards listed here are
+# "pinned": always polled at the fast interval. Use "token" or "token=Display Name":
+#   greenhouse:      boards.greenhouse.io/<token>  or  job-boards.greenhouse.io/<token>
+#   lever:           jobs.lever.co/<token>
+#   ashby:           jobs.ashbyhq.com/<token>
+#   smartrecruiters: jobs.smartrecruiters.com/<CompanyId>
+#   workable:        apply.workable.com/<slug>
+#   recruitee:       <slug>.recruitee.com
+#   personio:        <slug>.jobs.personio.de
+#   breezy:          <slug>.breezy.hr
+#   bamboohr:        <slug>.bamboohr.com/careers
+#   teamtailor:      <slug>.teamtailor.com
+#   rippling:        ats.rippling.com/<slug>/jobs
+#   pinpoint:        <slug>.pinpointhq.com
+#   jazzhr:          <slug>.applytojob.com/apply
+#   workday:         <tenant>.<wdN>/<site>   from https://<tenant>.<wdN>.myworkdayjobs.com/<site>
+sources:
+  company_files:
+    - /app/config/companies.csv              # shipped baseline
+    - /app/data/companies.discovered.csv     # written by the discovery tool
+    - /app/data/companies.imported.csv       # imported from job_auto (app.import_companies), verified live
+  auto_register_from_aggregators: true       # learn employer boards from aggregator apply links
+
+  greenhouse:
+    - stripe
+    - cloudflare
+    - datadog
+    - gitlab
+    - figma
+    - discord
+    - airbnb
+    - robinhood
+    - dropbox
+    - reddit
+    - twilio
+    - wizinc=Wiz
+    - mongodb=MongoDB
+    - elastic
+    - anthropic
+    # India / APAC engineering hubs (security & dev-tooling product companies)
+    - hackerrank=HackerRank
+    - druva=Druva
+    - zscaler=Zscaler
+    - okta=Okta
+    - rubrik=Rubrik
+    - netskope=Netskope
+    - sentinellabs=SentinelOne
+    - databricks=Databricks
+    - harnessinc=Harness
+    - sumologic=Sumo Logic
+    - jfrog=JFrog
+    - blackduck=Black Duck
+    - saucelabs=Sauce Labs
+    - inmobi=InMobi
+    - groww=Groww
+    - cloudsek=CloudSEK
+    # PKI / OT-ICS security (matches PKI, IDS and IEC 62443 experience)
+    - digicert=DigiCert
+    - appviewx=AppViewX
+    - nozominetworks=Nozomi Networks
+    - dragos=Dragos
+    # Hire worldwide / remote-first
+    - canonical=Canonical
+    - grafanalabs=Grafana Labs
+    - bitwarden=Bitwarden
+    - chainguard=Chainguard
+    - orcasecurity=Orca Security
+  lever:
+    - palantir
+    - spotify
+    - zoox
+    - cred=CRED
+    - meesho=Meesho
+    - zeta=Zeta
+    - paytm=Paytm
+  ashby:
+    - openai=OpenAI
+    - notion
+    - linear
+    - ramp
+    - supabase
+    - atlan=Atlan
+    - sophos=Sophos
+    - hackerone=HackerOne
+    - railway=Railway
+  smartrecruiters:
+    - ServiceNow
+    - Freshworks
+    - CheckPointSoftwareTechnologies2=Check Point
+  workable:
+    - huggingface=Hugging Face
+  recruitee: []
+  personio: []
+  breezy: []
+  bamboohr: []
+  teamtailor: []
+  rippling: []
+  pinpoint: []
+  jazzhr: []
+  workday:
+    - nvidia.wd5/NVIDIAExternalCareerSite=NVIDIA
+    - qualys.wd5/Careers=Qualys
+    - cisco.wd5/Cisco_Careers=Cisco
+    - trellix.wd1/EnterpriseCareers=Trellix
+    - adobe.wd5/external_experienced=Adobe
+    - rockwellautomation.wd1/External_Rockwell_Automation=Rockwell Automation
+  # Aggregators: recent postings from public job boards. Liveness of these is
+  # verified by checking the posting page. Polling intervals are throttled to
+  # each provider's fair-use terms.
+  remotive:
+    enabled: true
+  remoteok:
+    enabled: true
+    queries: []                 # tags, e.g. [python, devops]; empty = latest jobs
+  arbeitnow:
+    enabled: true
+    max_pages: 3
+  himalayas:
+    enabled: true
+    queries: [sdet, qa automation, test automation, security engineer, application security, penetration tester]
+    max_pages: 3

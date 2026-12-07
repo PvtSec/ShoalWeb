@@ -1,0 +1,218 @@
+/* panel.css — styles for the review panel ONLY.
+   Loaded inside the panel's shadow root, so the host page's CSS cannot reach in and the
+   panel's CSS cannot leak out. Page-level field marks live in content.css instead. */
+
+:host,
+* {
+  box-sizing: border-box;
+}
+
+.card {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  width: 380px;
+  max-height: calc(100vh - 24px);
+  display: flex;
+  flex-direction: column;
+  z-index: 2147483647;
+  font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: #0f172a;
+  background: #fff;
+  border: 1px solid #d7dce5;
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.22);
+  overflow: hidden;
+}
+
+/* ---- header ---- */
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  background: #0f172a;
+  color: #fff;
+}
+.title { font-weight: 650; letter-spacing: 0.2px; }
+.tag {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.16);
+}
+.who { font-size: 11.5px; opacity: 0.75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spacer { flex: 1; }
+.x {
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 4px;
+  opacity: 0.75;
+}
+.x:hover { opacity: 1; }
+
+/* ---- body ---- */
+.body { overflow-y: auto; padding: 8px 10px 10px; }
+.empty { padding: 14px 2px 4px; font-weight: 600; }
+.hint { color: #64748b; font-size: 11.5px; padding: 2px 0 8px; }
+
+.sec {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 10px 0 4px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #64748b;
+}
+.link {
+  margin-left: auto;
+  border: 0;
+  background: none;
+  color: #2563eb;
+  font-size: 11px;
+  cursor: pointer;
+  padding: 0;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.link:hover { text-decoration: underline; }
+
+.list { display: flex; flex-direction: column; gap: 6px; }
+
+/* ---- one field ---- */
+.item {
+  border: 1px solid #e4e8ef;
+  border-left: 3px solid #cbd5e1;
+  border-radius: 7px;
+  padding: 7px 8px;
+  background: #fcfdff;
+}
+.item.dim { opacity: 0.62; }
+.item.s-filled { border-left-color: #16a34a; background: #f4fdf7; }
+.item.s-needs-you { border-left-color: #d97706; background: #fffbf3; }
+.item.s-failed { border-left-color: #dc2626; background: #fff5f5; }
+
+.item-top { display: flex; align-items: center; gap: 7px; }
+.item-top input[type="checkbox"] { margin: 0; flex: none; accent-color: #2563eb; }
+.fname { font-weight: 640; font-size: 12.5px; }
+
+.badge {
+  margin-left: auto;
+  flex: none;
+  font-size: 10px;
+  font-weight: 650;
+  padding: 1.5px 6px;
+  border-radius: 999px;
+  text-transform: lowercase;
+}
+.badge.ok { background: #dcfce7; color: #166534; }
+.badge.warn { background: #fef3c7; color: #92400e; }
+.badge.fail { background: #fee2e2; color: #991b1b; }
+
+.q {
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: #475569;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.v {
+  margin-top: 3px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  color: #0f172a;
+  background: #f1f5f9;
+  border-radius: 4px;
+  padding: 2px 5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.note { margin-top: 3px; font-size: 10.5px; color: #64748b; }
+.msg { margin-top: 4px; font-size: 11px; color: #92400e; }
+
+.remap {
+  margin-top: 5px;
+  width: 100%;
+  font: inherit;
+  font-size: 11px;
+  padding: 2px 4px;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  background: #fff;
+}
+
+/* ---- teach a new answer ---- */
+.item.teach { border-left-color: #6366f1; background: #fafaff; }
+.teach-row { display: flex; gap: 5px; margin-top: 5px; }
+.teach-in {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-size: 11.5px;
+  padding: 3px 6px;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  background: #fff;
+}
+
+/* ---- actions ---- */
+.missing { margin-top: 8px; font-size: 11.5px; color: #64748b; }
+.missing summary { cursor: pointer; padding: 4px 0; }
+
+.actions { display: flex; gap: 6px; margin-top: 12px; }
+.btn {
+  flex: 1;
+  font: inherit;
+  font-size: 11.5px;
+  padding: 6px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #fff;
+  color: #0f172a;
+  cursor: pointer;
+}
+.btn:hover { background: #f1f5f9; }
+.btn.primary { background: #2563eb; border-color: #2563eb; color: #fff; font-weight: 600; }
+.btn.primary:hover { background: #1d4ed8; }
+.btn.small { flex: none; padding: 3px 9px; }
+
+.foot { margin-top: 8px; font-size: 10.5px; color: #94a3b8; text-align: center; }
+
+.flash {
+  padding: 7px 10px;
+  background: #0f172a;
+  color: #fff;
+  font-size: 11.5px;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.18s ease;
+}
+.flash.show { max-height: 80px; }
+
+/* quiet affordance on confident rows; the full dropdown replaces it on click */
+.link.small {
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #64748b;
+  font: inherit;
+  font-size: 10.5px;
+  cursor: pointer;
+  text-decoration: underline dotted;
+}
+.link.small:hover { color: #2563eb; }

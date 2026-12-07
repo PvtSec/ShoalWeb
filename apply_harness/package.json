@@ -1,0 +1,17 @@
+{
+  "name": "apply-harness",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sandboxed, localhost-only dev harness that fills MOCK ATS application forms with dummy data via the real autofill_extension filler, then intercepts the submit so it never reaches a real server.",
+  "scripts": {
+    "test": "node runner.js --n 5",
+    "test:strict": "node runner.js --n 5 --strict",
+    "smoke": "node runner.js --ats greenhouse --n 5",
+    "verify": "node runner.js --rounds 5 --n 8"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "better-sqlite3": "^11.3.0",
+    "playwright": "^1.47.0"
+  }
+}

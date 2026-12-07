@@ -1,0 +1,187 @@
+{
+  "manifest_version": 3,
+  "name": "Job Application Autofill",
+  "version": "0.3.0",
+  "description": "Fills ATS job-application forms from a locally-stored profile, verifies every field it fills, and hands back anything it cannot answer safely. Fills only \u2014 never submits.",
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "activeTab",
+    "scripting",
+    "contextMenus"
+  ],
+  "host_permissions": [
+    "*://boards.greenhouse.io/*",
+    "*://job-boards.greenhouse.io/*",
+    "*://*.greenhouse.io/*",
+    "*://jobs.lever.co/*",
+    "*://jobs.ashbyhq.com/*",
+    "*://app.ashbyhq.com/*",
+    "*://apply.workable.com/*",
+    "*://careers.smartrecruiters.com/*",
+    "*://jobs.smartrecruiters.com/*",
+    "*://*.jobs.personio.com/*",
+    "*://ats.rippling.com/*",
+    "*://*.ats.rippling.com/*",
+    "*://*.careers.teamtailor.com/*",
+    "*://*.breezy.hr/*",
+    "*://*.onlyfy.jobs/*",
+    "*://*.mailto.jobs/*",
+    "*://*.mail-to.jobs/*",
+    "*://*.myworkdayjobs.com/*",
+    "*://bamboohr.com/*",
+    "*://*.bamboohr.com/*",
+    "*://careers-page.com/*",
+    "*://*.careers-page.com/*",
+    "*://recruitee.com/*",
+    "*://*.recruitee.com/*",
+    "*://comeet.com/*",
+    "*://*.comeet.com/*",
+    "*://comeet.co/*",
+    "*://*.comeet.co/*",
+    "*://jobvite.com/*",
+    "*://*.jobvite.com/*",
+    "*://resumator.com/*",
+    "*://*.resumator.com/*",
+    "*://resumator.co/*",
+    "*://*.resumator.co/*",
+    "*://jazz.com/*",
+    "*://*.jazz.com/*",
+    "*://jazz.co/*",
+    "*://*.jazz.co/*",
+    "*://pinpointhq.com/*",
+    "*://*.pinpointhq.com/*",
+    "*://trinethire.com/*",
+    "*://*.trinethire.com/*",
+    "*://*.keka.com/*",
+    "*://applytojob.com/*",
+    "*://*.applytojob.com/*",
+    "*://catsone.com/*",
+    "*://*.catsone.com/*",
+    "*://hireology.com/*",
+    "*://*.hireology.com/*",
+    "*://niceboard.com/*",
+    "*://*.niceboard.com/*",
+    "*://niceboard.co/*",
+    "*://*.niceboard.co/*",
+    "*://freshteam.com/*",
+    "*://*.freshteam.com/*",
+    "*://*.jobs/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Job Application Autofill \u2014 click to edit your profile"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "panel.css",
+        "settings.css"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "http://localhost:8000/*",
+        "http://127.0.0.1:8000/*",
+        "http://localhost:5173/*",
+        "http://127.0.0.1:5173/*"
+      ],
+      "all_frames": false,
+      "run_at": "document_idle",
+      "js": [
+        "lib/storage.js",
+        "resume_bridge.js"
+      ]
+    },
+    {
+      "matches": [
+        "*://boards.greenhouse.io/*",
+        "*://job-boards.greenhouse.io/*",
+        "*://*.greenhouse.io/*",
+        "*://jobs.lever.co/*",
+        "*://jobs.ashbyhq.com/*",
+        "*://app.ashbyhq.com/*",
+        "*://apply.workable.com/*",
+        "*://careers.smartrecruiters.com/*",
+        "*://jobs.smartrecruiters.com/*",
+        "*://*.jobs.personio.com/*",
+        "*://ats.rippling.com/*",
+        "*://*.ats.rippling.com/*",
+        "*://*.careers.teamtailor.com/*",
+        "*://*.breezy.hr/*",
+        "*://*.onlyfy.jobs/*",
+        "*://*.mailto.jobs/*",
+        "*://*.mail-to.jobs/*",
+        "*://*.myworkdayjobs.com/*",
+        "*://bamboohr.com/*",
+        "*://*.bamboohr.com/*",
+        "*://careers-page.com/*",
+        "*://*.careers-page.com/*",
+        "*://recruitee.com/*",
+        "*://*.recruitee.com/*",
+        "*://comeet.com/*",
+        "*://*.comeet.com/*",
+        "*://comeet.co/*",
+        "*://*.comeet.co/*",
+        "*://jobvite.com/*",
+        "*://*.jobvite.com/*",
+        "*://resumator.com/*",
+        "*://*.resumator.com/*",
+        "*://resumator.co/*",
+        "*://*.resumator.co/*",
+        "*://jazz.com/*",
+        "*://*.jazz.com/*",
+        "*://jazz.co/*",
+        "*://*.jazz.co/*",
+        "*://pinpointhq.com/*",
+        "*://*.pinpointhq.com/*",
+        "*://trinethire.com/*",
+        "*://*.trinethire.com/*",
+        "*://*.keka.com/*",
+        "*://applytojob.com/*",
+        "*://*.applytojob.com/*",
+        "*://catsone.com/*",
+        "*://*.catsone.com/*",
+        "*://hireology.com/*",
+        "*://*.hireology.com/*",
+        "*://niceboard.com/*",
+        "*://*.niceboard.com/*",
+        "*://niceboard.co/*",
+        "*://*.niceboard.co/*",
+        "*://freshteam.com/*",
+        "*://*.freshteam.com/*",
+        "*://*.jobs/*"
+      ],
+      "all_frames": true,
+      "run_at": "document_idle",
+      "css": [
+        "content.css"
+      ],
+      "js": [
+        "lib/storage.js",
+        "lib/util.js",
+        "lib/labels.js",
+        "lib/schema.js",
+        "lib/answers.js",
+        "lib/widgets.js",
+        "lib/matcher.js",
+        "lib/profile.js",
+        "lib/ats.js",
+        "lib/fill.js",
+        "lib/settings.js",
+        "content.js"
+      ]
+    }
+  ],
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  }
+}

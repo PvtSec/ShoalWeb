@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Job Autofill — your profile</title>
+    <link rel="stylesheet" href="settings.css" />
+    <style>
+      html, body { margin: 0; height: 100%; background: #eef1f6; }
+      #root { max-width: 640px; height: 100%; margin: 0 auto; background: #fff; box-shadow: 0 0 24px rgba(15,23,42,.12); }
+    </style>
+  </head>
+  <body>
+    <!-- Fallback mount point. The profile editor normally opens as an overlay on the page
+         you are applying from; this page exists for tabs that cannot be scripted at all
+         (chrome:// URLs, the Web Store, a blank tab). Same UI, same code. -->
+    <div id="root"></div>
+    <script src="lib/storage.js"></script>
+    <script src="lib/util.js"></script>
+    <script src="lib/answers.js"></script>
+    <script src="lib/settings.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>

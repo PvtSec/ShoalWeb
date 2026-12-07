@@ -1,0 +1,11 @@
+{
+  "name": "job-autofill-tests",
+  "private": true,
+  "description": "Regression tests for the autofill matcher, run against captured ATS form markup.",
+  "scripts": {
+    "test": "node mapping.test.js && node behaviour.test.js && node settings.test.js"
+  },
+  "devDependencies": {
+    "jsdom": "^24.0.0"
+  }
+}

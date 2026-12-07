@@ -1,0 +1,79 @@
+{
+  "_comment": "Edit this file and Import it from the extension config window to load a profile in one go. Leave a value empty (\"\") to skip that field entirely — an empty field is never guessed at, it is handed back to you on the form. yes/no fields take \"yes\", \"no\", or \"\" to leave the question for you. Resumes are added from the config window (file bytes are not in this template).",
+
+  "_comment_authorizedCountries": "The regions you can work in WITHOUT sponsorship. This is the most important setting: a form asking 'authorized to work in the United States?' is answered against the country it names, not from a single global yes/no. Keys: in de fr nl ie es it pt pl se dk fi no ch at be cz ro gr hu sk si hr bg lt lv ee lu mt cy uk us ca au nz sg jp kr cn hk tw ph id my th vn pk bd lk ae sa qa il tr eg za ng ke br mx ar cl co. Use \"eu\" to cover every EU member state.",
+  "authorizedCountries": ["in"],
+  "_comment_defaults": "Used only when a question names no country at all. Answers that fall back to these are flagged 'assumed' in the panel and never pre-ticked.",
+  "authorizedToWork": "yes",
+  "requireSponsorship": "no",
+
+  "firstName": "",
+  "lastName": "",
+  "preferredName": "",
+  "pronouns": "",
+  "email": "",
+  "phone": {
+    "country": "India",
+    "countryCode": "+91",
+    "number": ""
+  },
+  "location": "",
+  "country": "India",
+  "address": "",
+  "state": "",
+  "postalCode": "",
+  "linkedIn": "",
+  "github": "",
+  "website": "",
+  "coverLetter": "",
+
+  "previouslyWorked": "no",
+  "previouslyInterviewed": "no",
+  "willingToRelocate": "",
+  "over18": "yes",
+  "willingBackgroundCheck": "yes",
+  "hispanicLatino": "",
+
+  "referral": "no",
+  "referralSource": "",
+  "referralName": "",
+
+  "currentSalary": { "value": "", "currency": "INR" },
+  "expectedSalary": { "value": "", "currency": "INR" },
+
+  "_comment_education": "One entry per row a form asks for, in order: entry 1 fills the first School/Degree/Field row, entry 2 the second.",
+  "education": [
+    {
+      "institution": "",
+      "degree": "",
+      "fieldOfStudy": "",
+      "startYear": "",
+      "endYear": "",
+      "gpa": ""
+    }
+  ],
+
+  "currentTitle": "",
+  "currentCompany": "",
+  "yearsOfExperience": "",
+
+  "noticePeriod": "",
+  "earliestStartDate": "",
+
+  "gender": "Decline to self identify",
+  "ethnicity": "Decline to self identify",
+  "veteranStatus": "Decline to self identify",
+  "disability": "Decline to self identify",
+
+  "_comment_answerBook": "Company-specific screening questions you have taught it. Easiest to build by pressing 'Remember' on a live form. match: \"contains\" (every word of the pattern must appear), \"exact\", or \"regex\".",
+  "answerBook": [
+    {
+      "pattern": "Are you open to working in-person in one of our offices",
+      "match": "contains",
+      "_comment": "An example of the shape. A rule with an empty answer does nothing until you fill it in.",
+      "answer": ""
+    }
+  ],
+
+  "resumes": []
+}
